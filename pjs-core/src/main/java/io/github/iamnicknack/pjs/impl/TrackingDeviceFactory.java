@@ -49,6 +49,7 @@ public class TrackingDeviceFactory implements DeviceRegistry {
                 logger.atError().log("Failed to close device: {}", device, e);
             }
         });
+        this.delegate.close();
     }
 
     @Override

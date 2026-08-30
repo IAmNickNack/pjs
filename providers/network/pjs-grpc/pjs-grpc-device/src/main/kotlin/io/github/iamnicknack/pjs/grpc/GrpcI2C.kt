@@ -21,7 +21,7 @@ class GrpcI2C(
     override fun transfer(messages: Array<out I2C.Message>) {
         val response = stub.transfer(this.config.asTransferRequest(messages))
         response.messageList
-            .mapIndexed { index, i2CBusMessage ->
+            .forEachIndexed { index, i2CBusMessage ->
                 if (messages[index].type == I2C.Message.Type.READ) {
                     i2CBusMessage.data.copyTo(messages[index].data, 0)
                 }

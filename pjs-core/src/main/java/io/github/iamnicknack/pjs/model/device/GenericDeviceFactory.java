@@ -7,7 +7,7 @@ import io.github.iamnicknack.pjs.impl.TrackingDeviceFactory;
  * A generic function which can create a device of type T, from a configuration of type V.
  */
 @FunctionalInterface
-public interface GenericDeviceFactory {
+public interface GenericDeviceFactory extends AutoCloseable {
     /**
      * Create a device of type T, from a configuration of type V.
      * @param config the configuration to create the device from.
@@ -34,5 +34,13 @@ public interface GenericDeviceFactory {
      */
     static GenericDeviceFactoryBuilder builder() {
         return new GenericDeviceFactoryBuilder();
+    }
+
+    /**
+     * Factories may be required to release resources when they are no longer needed.
+     * The default implementation does nothing, making this optional for implementing classes.
+     */
+    default void close() {
+        // Default implementation does nothing.
     }
 }

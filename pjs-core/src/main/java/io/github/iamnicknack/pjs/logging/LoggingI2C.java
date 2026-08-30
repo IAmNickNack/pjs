@@ -55,7 +55,7 @@ public class LoggingI2C implements I2C, WithDelegateDevice<I2C> {
 
     @Override
     public void close() throws Exception {
-        logger.info("Closing GPIO port: {}", this.getConfig().getId());
+        logger.info("Closing I2C device: {}", this.getConfig().getId());
         delegate.close();
     }
 }

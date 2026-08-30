@@ -122,6 +122,10 @@ class HardwareAllocationDeviceFactory(
         return device as T
     }
 
+    override fun close() {
+        delegate.close()
+    }
+
     /**
      * Factory capable of converting a device configuration into a hardware allocation index line.
      */

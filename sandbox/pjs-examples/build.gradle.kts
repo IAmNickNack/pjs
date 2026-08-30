@@ -17,6 +17,8 @@ dependencies {
     implementation(project(":sandbox:pjs-hardware-25lc"))
     implementation(project(":sandbox:pjs-hardware-mcp23x"))
     implementation(project(":sandbox:pjs-hardware-sh1106"))
+    implementation(project(":sandbox:pjs-provider-mcp2221"))
+    implementation(project(":sandbox:pjs-device-factory-validation"))
 
     implementation(libs.bundles.logging)
     implementation(libs.bundles.pi4j.plugins)

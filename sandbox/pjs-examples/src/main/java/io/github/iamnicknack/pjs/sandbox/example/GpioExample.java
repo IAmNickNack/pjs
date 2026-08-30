@@ -15,7 +15,7 @@ public class GpioExample implements Runnable {
             .id("GPIO-INPUT")
             .pin(16, 25)
             .portMode(GpioPortMode.INPUT)
-            .eventMode(GpioEventMode.BOTH)
+            .eventMode(GpioEventMode.FALLING)
             .build();
 
     private static final GpioPortConfig OUTPUT_CONFIG = GpioPortConfig.builder()
@@ -24,7 +24,7 @@ public class GpioExample implements Runnable {
             .portMode(GpioPortMode.OUTPUT)
             .build();
 
-    private static final int DELAY = 250;
+    private static final int DELAY = 1000;
 
     private final Logger logger = LoggerFactory.getLogger(GpioExample.class);
     private final DeviceRegistry deviceRegistry;
@@ -42,14 +42,16 @@ public class GpioExample implements Runnable {
             GpioEventListener<GpioPort> listener = value -> logger.info("GPIO-OUTPUT: {}, {}", value.eventType(), value.offset());
             inputPort.addListener(listener);
 
-            outputPort.write(1);
-            Thread.sleep(DELAY);
-            outputPort.write(2);
-            Thread.sleep(DELAY);
-            outputPort.write(3);
-            Thread.sleep(DELAY);
-            outputPort.write(0);
-            Thread.sleep(DELAY);
+            for (int i = 0; i < 2; i++) {
+                outputPort.write(1);
+                Thread.sleep(DELAY);
+                outputPort.write(2);
+                Thread.sleep(DELAY);
+                outputPort.write(3);
+                Thread.sleep(DELAY);
+                outputPort.write(0);
+                Thread.sleep(DELAY);
+            }
 
             var pin = outputPort.pin(1, 2);
             pin.high();
