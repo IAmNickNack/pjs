@@ -192,14 +192,6 @@ class HardwareAllocationDeviceFactory(
                 throw HardwareAllocationException.BusNotConfigured(config.bus, LineType.I2C)
             }
 
-            val inUse = usedHardware.find { it.lineType == LineType.I2C && it.bus == config.bus }
-            if (inUse != null) {
-                throw HardwareAllocationException.BusInUse(
-                    HardwareAllocationIndex.Line(LineType.I2C, config.id, configured.allocation, config.bus),
-                    inUse
-                )
-            }
-
             return HardwareAllocationIndex.Line(
                 LineType.I2C,
                 config.id,
@@ -211,9 +203,17 @@ class HardwareAllocationDeviceFactory(
         override fun validateLine(config: I2CConfig): HardwareAllocationIndex.Line {
             val line = createLine(config)
 
-            val inUse = usedHardware.findAllIntersectingByAllocation(line.allocation)
-            if (inUse.isNotEmpty()) {
-                throw HardwareAllocationException.BusInUse(line, inUse.first())
+            val anyInUse = usedHardware.findAllIntersectingByAllocation(line.allocation)
+            if (anyInUse.isNotEmpty()) {
+                throw HardwareAllocationException.BusInUse(line, anyInUse.first())
+            }
+
+            val inUse = usedHardware.find { it.lineType == LineType.I2C && it.bus == config.bus }
+            if (inUse != null) {
+                throw HardwareAllocationException.BusInUse(
+                    HardwareAllocationIndex.Line(LineType.I2C, config.id, inUse.allocation, config.bus),
+                    inUse
+                )
             }
 
             return line
