@@ -3,6 +3,11 @@ package io.github.iamnicknack.pjs.sandbox.mcp2221a.capture;
 import io.github.iamnicknack.pjs.logging.LoggingDeviceFactory;
 import io.github.iamnicknack.pjs.model.device.DeviceRegistry;
 import io.github.iamnicknack.pjs.model.device.GenericDeviceFactory;
+import io.github.iamnicknack.pjs.sandbox.factory.HardwareAllocationDeviceFactory;
+import io.github.iamnicknack.pjs.sandbox.factory.hardware.HardwareAllocation;
+import io.github.iamnicknack.pjs.sandbox.factory.hardware.HardwareAllocationIndex.Line;
+import io.github.iamnicknack.pjs.sandbox.factory.hardware.HardwareAllocationIndex.LineType;
+import io.github.iamnicknack.pjs.sandbox.factory.line.LineSupplier;
 import io.github.iamnicknack.pjs.sandbox.mcp2221a.Mcp2221aDeviceFactory;
 import io.github.iamnicknack.pjs.sandbox.mcp2221a.hardware.Mcp2221a;
 import io.github.iamnicknack.pjs.sandbox.mcp2221a.hardware.Mcp2221aFactory;
@@ -15,6 +20,7 @@ import org.junit.jupiter.api.extension.ParameterResolver;
 import org.junit.jupiter.api.extension.TestInstancePostProcessor;
 
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.BiFunction;
 
 abstract sealed class Mcp2221ExtensionBase
@@ -52,9 +58,21 @@ abstract sealed class Mcp2221ExtensionBase
     protected DeviceRegistry getOrCreateRegistry() {
         Objects.requireNonNull(extensionContext, "ExtensionContext is not set");
 
+        var lineSupplier = new LineSupplier() {
+            @Override
+            public Set<Line> lines() {
+                return Set.of(
+                        new Line(LineType.GPIO, "GPIO", HardwareAllocation.fromOffsets(0, 2, 3), null, null),
+                        // i2c line offsets are not actually allocated by the MCP2221
+                        new Line(LineType.I2C, "I2C", HardwareAllocation.fromOffsets(), 0, null)
+                );
+            }
+        };
+
         return extensionContext.getStore(ExtensionContext.Namespace.GLOBAL)
                 .computeIfAbsent("registry", _ -> GenericDeviceFactory.builder()
                         .factory(() -> new Mcp2221aDeviceFactory(getOrCreateDevice()))
+                        .decorator(factory -> new HardwareAllocationDeviceFactory(factory, lineSupplier))
                         .decorator(LoggingDeviceFactory::new)
                         .build()
                         .asDeviceRegistry(), DeviceRegistry.class);
