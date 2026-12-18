@@ -16,3 +16,4 @@ out/
 tmp/
 **/src/main/c/
 logback-scratch.xml
+*.log

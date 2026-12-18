@@ -11,6 +11,7 @@ import io.github.iamnicknack.pjs.logging.LoggingDeviceFactory;
 import io.github.iamnicknack.pjs.mock.MockDeviceFactory;
 import io.github.iamnicknack.pjs.pi4j.Pi4JDeviceFactoryLoader;
 import io.github.iamnicknack.pjs.sandbox.example.*;
+import io.github.iamnicknack.pjs.sandbox.mcp2221a.Mcp2221aDeviceFactoryLoader;
 import io.github.iamnicknack.pjs.util.LoggingUtils;
 import io.github.iamnicknack.pjs.util.StartupUtils;
 import io.grpc.Grpc;
@@ -35,7 +36,7 @@ public class Main {
     static final Logger logger = LoggerFactory.getLogger(Main.class);
 
     enum Mode  {
-        MOCK, GRPC, FFM, PI4J;
+        MOCK, GRPC, FFM, PI4J, MCP2221A;
 
         public static Mode fromString(String value) {
             return switch (value.toLowerCase()) {
@@ -43,6 +44,7 @@ public class Main {
                 case "grpc" -> GRPC;
                 case "ffm" -> FFM;
                 case "pi4j" -> PI4J;
+                case "mcp2221a" -> MCP2221A;
                 default -> throw new IllegalArgumentException("Unknown mode: " + value);
             };
         }
@@ -52,7 +54,7 @@ public class Main {
             .addOption(Option.builder()
                     .option("p")
                     .longOpt("plugin")
-                    .desc("Which plugin to load. (`mock`, `grpc`, `ffm`, `pi4j`)")
+                    .desc("Which plugin to load. (`mock`, `grpc`, `ffm`, `pi4j`, `mcp2221a`)")
                     .hasArg()
                     .type(Mode.class)
                     .converter(Mode::fromString)
@@ -70,7 +72,7 @@ public class Main {
             .addOption(Option.builder()
                     .option("m")
                     .longOpt("mode")
-                    .desc("The mode to run in. (`mock`, `grpc`, `ffm`, `pi4j`)")
+                    .desc("The mode to run in. (`mock`, `grpc`, `ffm`, `pi4j`, `mcp2221a`)")
                     .hasArg()
                     .type(Mode.class)
                     .converter(Mode::fromString)
@@ -90,6 +92,7 @@ public class Main {
                             .addOption(new Option(null, "oled", false, "Run the OLED example"))
                             .addOption(new Option(null, "debounce", false, "Run the debounce example"))
                             .addOption(new Option(null, "rotary", false, "Run the rotary encoder example. Doesn't currently work well with grpc"))
+                            .addOption(new Option(null, "2221", false, "Run the MCP2221 example"))
             )
             .addOption("h", "help", false, "Display help information");
 
@@ -147,6 +150,7 @@ public class Main {
                 var loader = new Pi4JDeviceFactoryLoader(pluginClass);
                 yield loader.load(optionsAsSystemProperties(commandLineArgs));
             }
+            case "mcp2221a" -> new Mcp2221aDeviceFactoryLoader().load();
             default -> new MockDeviceFactory();
         };
 

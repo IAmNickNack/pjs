@@ -41,7 +41,7 @@ class HttpDeviceRegistryTest {
             Spi::class.java to { it.create(SpiConfig.builder().id(id).build()) },
             I2C::class.java to { it.create(I2CConfig.builder().id(id).build()) },
             PwmConfig::class.java to { it.create(PwmConfig.builder().id(id).build()) }
-        ).map { (type, consumer) ->
+        ).map { [type, consumer] ->
             DynamicTest.dynamicTest(type.simpleName) {
                 pjsHttpTestCase {
                     val device = consumer(httpDeviceRegistry)
@@ -70,10 +70,10 @@ class HttpDeviceRegistryTest {
             Spi::class.java to { it.create(SpiConfig.builder().id(id).build()) },
             I2C::class.java to { it.create(I2CConfig.builder().id(id).build()) },
             PwmConfig::class.java to { it.create(PwmConfig.builder().id(id).build()) }
-        ).map { (type, consumer) ->
+        ).map { [type, consumer] ->
             DynamicTest.dynamicTest(type.simpleName) {
                 pjsHttpTestCase {
-                    consumer(httpDeviceRegistry)
+                    val _ = consumer(httpDeviceRegistry)
                     assertTrue { mockDeviceRegistry.contains(id) }
                     httpDeviceRegistry.close()
                     assertFalse { mockDeviceRegistry.contains(id) }

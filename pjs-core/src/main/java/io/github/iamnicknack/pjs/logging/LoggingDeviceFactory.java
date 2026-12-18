@@ -37,4 +37,9 @@ public class LoggingDeviceFactory implements GenericDeviceFactory {
             default -> throw new IllegalArgumentException("Unsupported device type for logging: " + device.getClass());
         }
     }
+
+    @Override
+    public void close() {
+        delegate.close();
+    }
 }

@@ -7,6 +7,32 @@ import static io.github.iamnicknack.pjs.sandbox.device.sh1106.Sh1106Driver.DEFAU
 
 public class Sh1106Operations implements DisplayOperations, ControlOperations, TextOperations {
 
+    /**
+     * Create a new {@link Sh1106Operations} that limits the maximum data length to the provided value.
+     * This is useful for devices that have a maximum I2C transfer size.
+     * @param display The {@link Sh1106Driver} to use for communication.
+     * @param maxDataLength The maximum number of bytes to write in a single transfer.
+     * @return A new {@link Sh1106Operations} that limits the maximum data length to the provided value.
+     */
+    public static Sh1106Operations withMaxDataLength(Sh1106Driver display, int maxDataLength) {
+        return new Sh1106Operations(display) {
+            @Override
+            public void setData(int page, int column, byte[] data, int offset, int length) {
+                if (column < 0 || column > PAGE_SIZE || length < 0 || length > PAGE_SIZE - column) {
+                    throw new IllegalArgumentException("Requested data is outside the display buffer");
+                }
+                java.util.Objects.checkIndex(page, PAGE_COUNT);
+                java.util.Objects.checkFromIndexSize(offset, length, data.length);
+
+                for (int written = 0; written < length; ) {
+                    int chunkLength = Math.min(maxDataLength, length - written);
+                    super.setData(page, column + written, data, offset + written, chunkLength);
+                    written += chunkLength;
+                }
+            }
+        };
+    }
+
     private final Sh1106Driver display;
     private final TextOperations textOperations;
 

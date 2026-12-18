@@ -1,7 +1,12 @@
 package io.github.iamnicknack.pjs.sandbox.example;
 
+import io.github.iamnicknack.pjs.device.gpio.GpioPortConfig;
+import io.github.iamnicknack.pjs.device.gpio.GpioPortMode;
 import io.github.iamnicknack.pjs.device.i2c.I2CConfig;
 import io.github.iamnicknack.pjs.model.device.DeviceRegistry;
+import io.github.iamnicknack.pjs.model.pin.Pin;
+import io.github.iamnicknack.pjs.sandbox.device.mcp.Mcp23x08;
+import io.github.iamnicknack.pjs.sandbox.device.mcp.register.McpI2CRegisterFactory;
 import io.github.iamnicknack.pjs.sandbox.device.sh1106.Sh1106Driver;
 import io.github.iamnicknack.pjs.sandbox.device.sh1106.impl.DefaultSh1106Driver;
 import io.github.iamnicknack.pjs.sandbox.device.sh1106.DisplayOperations;
@@ -20,16 +25,30 @@ import java.util.function.BiConsumer;
 public class OledExample implements Runnable {
 
     private static final I2CConfig I2C_CONFIG = I2CConfig.builder()
-            .bus(1)
+            .bus(3)
             .build();
+
+    private static final GpioPortConfig RESET_PIN_CONFIG = GpioPortConfig.builder()
+            .id("reset-pin")
+            .pin(0)
+            .portMode(GpioPortMode.OUTPUT)
+            .defaultValue(1)
+            .build();
+
 
     private final Sh1106Driver driver;
     private final Sh1106Operations deviceOperations;
 
+    private final Mcp23x08 mcp23x08;
+    private final Pin resetPin;
+
     public OledExample(DeviceRegistry registry) {
         var i2c = registry.create(I2C_CONFIG);
         driver = new DefaultSh1106Driver(i2c, 0x3c);
-        deviceOperations = new Sh1106Operations(driver);
+        deviceOperations = Sh1106Operations.withMaxDataLength(driver, 48);
+
+        mcp23x08 = new Mcp23x08(new McpI2CRegisterFactory(i2c, 0x20));
+        resetPin = registry.create(RESET_PIN_CONFIG).pin();
     }
 
     @Override
@@ -39,6 +58,7 @@ public class OledExample implements Runnable {
         deviceOperations.clear();
         deviceOperations.displayOn();
 
+//        runSimple();
 //        runStacked();
         runScroll();
 //        runScrollLong();
@@ -79,7 +99,7 @@ public class OledExample implements Runnable {
         };
 
         // Move a bar across the text
-        for (int i = 0; i < 256; i++) {
+        for (int i = 0; i < 512; i++) {
             drawBar.accept(i, additiveDrawOperations);
             additiveDisplayOperations.copyTo(deviceOperations);
             drawBar.accept(i, subtractiveDrawOperations);
@@ -88,6 +108,13 @@ public class OledExample implements Runnable {
      }
 
     void runScroll() {
+
+        resetPin.high();
+        resetPin.low();
+        resetPin.high();
+        mcp23x08.iodir.write(0);
+        mcp23x08.olat.write(0xFF);
+
         var buffer = new DefaultDisplayBuffer();
 
         var trackingBufferFactory = DirtyTrackingDisplayBuffer.Factory.newDefault(8);
@@ -96,10 +123,13 @@ public class OledExample implements Runnable {
         var textOperations = TextOperations.create(trackedOperations);
         textOperations.drawText(0, 0, "012345678901234567890");
 
+        mcp23x08.olat.write(0x55);
+
         trackedOperations.copyTo(deviceOperations);
         byte[] backPorch = new byte[DisplayOperations.PAGE_SIZE];
         for (int iteration = 0; iteration < 2; iteration++) {
             for (int i = 0; i < 116; i++) {
+                mcp23x08.gpio.write(i);
                 backPorch = scrollDownOperations.scrollVertically(1, backPorch);
                 trackedOperations.copyTo(deviceOperations);
             }

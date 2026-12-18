@@ -11,7 +11,7 @@
         <appender-ref ref="CONSOLE" />
     </root>
 
-    <logger name="io.github.iamnicknack" level="INFO" />
+    <logger name="io.github.iamnicknack" level="DEBUG" />
     <logger name="io.github.iamnicknack.pjs.example.device" level="DEBUG" />
     <logger name="device" level="DEBUG" />
 

@@ -225,4 +225,54 @@ class HardwareAllocationDeviceFactoryTest {
             }
         }
     }
+
+    /**
+     * Mimics configuration which could be applied to non-pi hardware, such as mcp2221
+     */
+    @Test
+    fun `can allocate i2c bus with no lines configured`() {
+        val availableHardware = MutableHardwareAllocationIndex(
+            Line(LineType.I2C, "available-i2c", HardwareAllocation.fromOffsets(), 0)
+        )
+
+        val registry = HardwareAllocationDeviceFactory(MockDeviceFactory(), availableHardware)
+
+        val config = I2CConfig.builder()
+            .id("test-i2c")
+            .bus(0)
+            .build()
+
+        val device = registry.create(config)
+        assertThat(device).isNotNull()
+    }
+
+    /**
+     * Mimics configuration which could be applied to non-pi hardware, such as mcp2221
+     */
+    @Test
+    fun `cannot reallocate i2c bus with no lines configured`() {
+        val availableLine = Line(LineType.I2C, "available-i2c", HardwareAllocation.fromOffsets(), 0)
+        val availableHardware = MutableHardwareAllocationIndex(availableLine)
+
+        val registry = HardwareAllocationDeviceFactory(MockDeviceFactory(), availableHardware)
+
+        val config = I2CConfig.builder()
+            .id("test-i2c")
+            .bus(0)
+            .build()
+
+        val device = registry.create(config)
+        assertThat(device).isNotNull()
+
+        val otherConfig = I2CConfig.builder()
+            .id("other-i2c")
+            .bus(0)
+            .build()
+
+        val error = assertFailsWith(HardwareAllocationException.BusInUse::class) {
+            registry.create(otherConfig)
+        }
+
+        assertThat(error.current.name, "Currently allocated to test-i2c").isEqualTo(config.id)
+    }
 }

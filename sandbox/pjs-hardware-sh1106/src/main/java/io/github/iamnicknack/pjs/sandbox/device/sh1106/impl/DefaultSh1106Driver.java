@@ -79,6 +79,8 @@ public class DefaultSh1106Driver implements Sh1106Driver {
         var displayMessage = displayMessageWriter.buildMessage();
 
         i2c.transfer(commandMessage, displayMessage);
+//        i2c.transfer(commandMessage);
+//        i2c.transfer(displayMessage);
     }
 
     /**

@@ -122,6 +122,10 @@ class HardwareAllocationDeviceFactory(
         return device as T
     }
 
+    override fun close() {
+        delegate.close()
+    }
+
     /**
      * Factory capable of converting a device configuration into a hardware allocation index line.
      */
@@ -186,6 +190,14 @@ class HardwareAllocationDeviceFactory(
 
             if (configured == null) {
                 throw HardwareAllocationException.BusNotConfigured(config.bus, LineType.I2C)
+            }
+
+            val inUse = usedHardware.find { it.lineType == LineType.I2C && it.bus == config.bus }
+            if (inUse != null) {
+                throw HardwareAllocationException.BusInUse(
+                    HardwareAllocationIndex.Line(LineType.I2C, config.id, configured.allocation, config.bus),
+                    inUse
+                )
             }
 
             return HardwareAllocationIndex.Line(
