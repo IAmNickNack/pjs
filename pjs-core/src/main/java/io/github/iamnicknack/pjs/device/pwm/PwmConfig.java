@@ -16,8 +16,13 @@ public record PwmConfig(
         long period,
         long dutyCycle,
         Pwm.Polarity polarity,
-        String getId
+        String id
 ) implements DeviceConfig<Pwm> {
+
+    @Override
+    public String getId() {
+        return id;
+    }
 
     public double frequency() {
         return Pwm.frequencyFromPeriod(period);

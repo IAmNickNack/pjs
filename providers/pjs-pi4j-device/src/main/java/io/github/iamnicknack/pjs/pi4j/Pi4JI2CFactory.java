@@ -47,7 +47,7 @@ public class Pi4JI2CFactory implements I2CFactory {
      * @return the Pi4J I2C device.
      */
     com.pi4j.io.i2c.I2C deviceForAddress(int address, I2CConfig config) {
-        var key = new DeviceCacheKey(address, config.getId());
+        var key = new DeviceCacheKey(address, config.id());
         return i2cMap.computeIfAbsent(key, k -> {
             var pi4jConfig = I2CConfigBuilder.newInstance(pi4jContext)
                     .id(key.toString())
@@ -65,7 +65,7 @@ public class Pi4JI2CFactory implements I2CFactory {
      */
     void removeI2C(I2CConfig config) {
         i2cMap.keySet().stream()
-                .filter(key -> key.pjsDeviceId().equals(config.getId()))
+                .filter(key -> key.pjsDeviceId().equals(config.id()))
                 .map(DeviceCacheKey::toString)
                 .forEach(pi4jContext.registry()::remove);
     }
